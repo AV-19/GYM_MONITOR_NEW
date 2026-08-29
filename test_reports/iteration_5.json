@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only testing of the new admin Feed page (/admin/feed) for gym owners. All requested flows verified end-to-end against production URL. Sidebar item 'Feed' appears in correct position (between Dashboard and Requests), navigates to /admin/feed. Page renders owner notice pinned at top with PINNED NOTICE + GYM OWNER badges, followed by member issue posts with status badges. Post-notice composer works and new notice appears immediately at the top of the owner feed and is visible to members (rahul@example.com) with PINNED NOTICE label on Home feed. Like and comment on a member post work and persist across reload. Gym switcher isolation confirmed: Iron Temple Gym shows admin-feed-empty state, FitZone shows posts. Regression checked: Dashboard, Requests, Members, Payments, Issues, Reports, Gym Profile all load and the active sidebar item highlights correctly. Login role selector routed owner to /admin and member to /home. TEST_ notice created during testing was cleaned up via DELETE /api/admin/posts/{id}.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Admin Feed (Feed.jsx)", "issue": "After posting a new notice from admin-feed-notice-btn, the newly-created post is prepended locally via setPosts([p, ...]) but the PINNED NOTICE label does not appear on it until the page is reloaded (the composer's onCreated payload doesn't carry the pinned flag / order_feed is only computed server-side). Members see it correctly pinned. Self-heals on reload but is a small UX inconsistency for owners.", "selector": "[data-testid=admin-feed] > [data-testid=community-post]:first-child [data-testid=pinned-label]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_5.json"],
+  "action_items": [
+    "Optional (LOW): After a new notice is created in admin Feed, either refetch the list or compute the pinned flag locally so the PINNED NOTICE badge shows immediately on the top card without needing a reload."
+  ],
+  "critical_code_review_comments": [
+    "Feed.jsx list update uses stale `posts` closure inside PostComposer.onCreated ([p, ...(posts || [])]); safer to use functional updater setPosts(prev => [p, ...(prev || [])]) to avoid race conditions when multiple posts are created in quick succession.",
+    "Feed.jsx does not re-run order_feed pinning logic client-side after inserting the new notice, causing the visual inconsistency noted above."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (skipped per request)", "frontend": "100% of requested flows"},
+  "test_credentials": "owner@fitzone.in / Admin@123 (Gym Owner), rahul@example.com / User@123 (Member) - verified working",
+  "seed_data_creation": "Created one TEST_Notice_<ts> post via admin-feed composer; deleted via DELETE /api/admin/posts/{id} at end of run (cleanup returned 200).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Admin Feed page fully working. Only minor cosmetic gap: new notice posted from owner Feed shows at top but without PINNED NOTICE label until reload. Backend GET /api/gyms/{gymId}/posts is used and returns already-ordered posts (verified via reload). Gym switcher (data-testid=gym-switcher) is a native select; use select_option with label. Composer testids reused as documented. Cleanup pattern: fetch /api/gyms/{gymId}/posts, filter title startsWith 'TEST_', DELETE /api/admin/posts/{id}."
+}

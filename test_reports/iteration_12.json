@@ -1,0 +1,44 @@
+{
+  "summary": "Iteration 12: verified SMS-channel add-on with graceful degradation. New /app/backend/sms.py + core.send_channel_notifications() fan-out + new endpoints (POST /api/admin/sms/test, extended GET /api/admin/whatsapp/diagnostics with sms_enabled/sms_sender + per-row channel) + GymProfile.jsx SMS card all work. Because TWILIO_SMS_FROM is intentionally blank (Twilio trial has no SMS-capable number), sms_enabled() returns False and SMS degrades gracefully: notify() only fans out to WhatsApp, and the admin SMS test returns the friendly 400. All 11 new pytest cases pass; the existing 49-case regression suite (backend_test.py) still passes 100%.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/admin/whatsapp/diagnostics", "issue": "Many recent whatsapp attempt rows contain the raw 'Twilio rate limit reached (trial account). Try again in a minute.' message — expected because trial account throttles under fan-out, but a developer might mistake it for a bug. Consider batching notify() calls or backing off between recipients."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_sms_notifications.py",
+    "/app/test_reports/pytest/sms_iter12.xml",
+    "/app/backend/tests/backend_test.py"
+  ],
+  "action_items": [
+    "(optional) In core.send_channel_notifications() the fan-out loop calls Twilio serially per recipient per channel via asyncio.to_thread — for large notices this is O(members × channels). Consider asyncio.gather over recipients (bounded semaphore ~5) to reduce latency once real Twilio numbers are wired up.",
+    "(optional) When TWILIO_SMS_FROM is later populated, add a diag row masking check for SMS attempts too (already handled generically — verified)."
+  ],
+  "critical_code_review_comments": [
+    "sms.py mirrors whatsapp.py cleanly: sms_enabled() gated on 3 env vars, send_sms() never raises, friendly mapping for trial/unverified (21606/21212) and rate limit. Good defensive coding.",
+    "core.send_channel_notifications() correctly early-returns if both channels are disabled OR if the user has no phone — no wasted DB writes.",
+    "core.send_channel_notifications() writes a whatsapp_log row PER channel with channel='whatsapp'|'sms', preserving diagnostics parity. Old rows lacking the field are back-filled to 'whatsapp' in the diagnostics endpoint — nice compatibility touch.",
+    "routes_app.sms_test() correctly logs the attempt row (channel='sms') even on failure BEFORE raising 400, so diagnostics stay truthful (same pattern as whatsapp_test).",
+    "routes_app.integrations_status() is intentionally public (no auth) which is fine — it leaks only booleans. Confirmed.",
+    "GymProfile.jsx: SMS card hides the test-input/button while disabled — matches the request. The channel-tagged attempt row prefix ('[WHATSAPP]' / '[SMS]') is correct and case-uppercased in JSX.",
+    "GymProfile.jsx still slices attempts to 5 rows in JSX while API returns 10 — minor consistency nit already flagged in iter11; not a regression.",
+    "twilio.rest.Client is still instantiated on every send_sms()/send_whatsapp() call. As the fan-out doubles (2 channels × N members) once both are live this will matter — cache module-level client (rebuild only when env changes) to remove ~50-150ms per call.",
+    "sms.py.send_sms() error mapping uses str(e) substring match, same brittleness as whatsapp — prefer isinstance TwilioRestException & inspect e.code."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_sms_notifications.py (new)"
+  ],
+  "success_rate": {"backend": "100% (11/11 new + 49/49 regression)", "frontend": "100% (SMS card + WhatsApp card + attempt rows channel tag + regression testids)"},
+  "test_credentials": "owner@fitzone.in / Admin@123 ; rahul@example.com / User@123 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Ephemeral TEST_-prefixed posts created and deleted in each containment test (notice, issue). No persistent test data left behind.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 12 test suite lives at /app/backend/tests/test_sms_notifications.py (11 tests). Combined with backend_test.py (49), test_whatsapp_diagnostics.py, test_delete_gym.py, test_visibility_export.py, test_register_validation.py it forms the full regression. Real SMS delivery is impossible on the current Twilio trial (no purchased SMS-capable number, TWILIO_SMS_FROM blank) — sms_enabled() is False, so the friendly-400 path is the only observable success case. If TWILIO_SMS_FROM is ever populated, tests test_integrations_status_sms_false and test_sms_test_admin_friendly_400 will need to be updated to accept the enabled-but-trial-friendly-error path. WhatsApp attempt log rows have grown large (heavy trial-rate-limit churn) — consider a TTL index on db.whatsapp_log.created_at if left running.",
+  "rca of the issue": "N/A — no bug found. Feature-add verification only. New SMS channel wired to fan-out and diagnostics, disabled state produces the friendly 400 explanatory error and hides UI test controls; enabled WhatsApp channel unchanged in behaviour but now emits channel-tagged log rows."
+}

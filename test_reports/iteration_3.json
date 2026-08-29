@@ -1,0 +1,32 @@
+{
+  "summary": "Backend + Frontend regression + new feature tests for Owner Notices and Member Home Feed. Backend: 30/30 pytest passing (added TestFeedAndNotices class covering /me/feed, owner announcement post + member notification, member issue notifies owner, like/comment/confirm persistence). Frontend Playwright: member login lands on /home with Feed selected by default; feed shows owner NOTICE posts with GYM OWNER + NOTICE badges (3 owner-badge and 3 announcement-badge elements found). Discover/Feed toggle works. Like toggles and persists across reload. Comment appears immediately (verified via [data-testid=comment-row]). New post 'TEST Broken treadmill' via home-new-post-btn immediately visible at top of feed. Owner login → Admin Issues page → 'Post notice to members' composer opens, notice created, success toast 'Notice posted to all members' shown, NOTICE-badged card visible on Issues page (screenshot confirmed). Data isolation validated by backend test (403 on other gym posts) and by feed only containing FitZone posts for rahul.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "All dialogs (PostComposer, notice composer)", "issues": ["React a11y warning: 'Missing `Description` or `aria-describedby={undefined}` for DialogContent'. Add DialogDescription to shadcn Dialog."]},
+      {"screen": "Admin Dashboard first paint", "issues": ["Recharts warning: width(-1)/height(-1) on first render — cosmetic, already reported in iteration 2"]},
+      {"screen": "Admin Issues page notice cards", "issues": ["Cards on the admin Issues page do not carry [data-testid=announcement-badge] on the NOTICE label (visible visually but selector query returned 0). Consider standardising testid across member feed and admin Issues NOTICE badges for testability."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: add [data-testid=announcement-badge] to the NOTICE badge on admin Issues page cards (currently only present on member feed cards).",
+    "Optional: add DialogDescription/aria-describedby to Dialog composers to silence a11y warning."
+  ],
+  "critical_code_review_comments": [
+    "routes_app.py create_post gates announcement on is_owner AND post_type!='issue'; correctly defaults members to 'issue'. Good.",
+    "/me/feed returns 100 latest across all gyms — no pagination. Fine for MVP; consider limit/offset later.",
+    "hydrate_post gracefully backfills post_type/author_role for legacy posts.",
+    "Announcement posts get status='resolved' so status-badge logic in PostCard should treat them as notice-only (verified in UI)."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (30/30)", "frontend": "100% (all 9 scenarios verified)"},
+  "test_credentials": "Admin owner@fitzone.in / Admin@123; Member rahul@example.com / User@123 — both working.",
+  "seed_data_creation": "Created several TEST_-prefixed posts (TEST Notice, TEST Broken cable, TEST Likepost, TEST Broken treadmill, TEST Leg press under maintenance) in FitZone gym during backend + frontend runs. No cleanup performed; benign test data.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Feed + Notice feature fully working. Backend endpoint /api/me/feed and POST /api/posts with post_type='announcement' (owner-only) verified. Comment payload key is 'comment' (not 'text'). Frontend home-view-feed, home-view-discover, home-new-post-btn, owner-badge, announcement-badge, comment-row testids all present. Admin Issues NOTICE badge lacks the announcement-badge testid — use visible text 'NOTICE' or issue-status-badge for that page.",
+  "rca of the issue": "N/A — no failures. Initial pytest failure was a test authoring bug (used 'text' instead of 'comment' as request key), fixed in the same iteration."
+}

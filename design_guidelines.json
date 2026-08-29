@@ -1,0 +1,141 @@
+{
+  "project_name": "GYM MONITOR",
+  "theme_strategy": {
+    "mode": "dark",
+    "rationale": "Fitness and gym tracking apps perform best in dark mode for low-light gym environments. It aligns with the 'Performance Pro' archetype, evoking intensity, focus, and premium tactical aesthetics."
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Bebas Neue, Oswald, or Anton",
+      "weights": ["400", "700"],
+      "usage": "H1, H2, large metric numbers in dashboard. Delivers a heavy-weight athletic punch. MUST use tracking-wide or tracking-tight depending on the exact font to ensure it doesn't look default."
+    },
+    "body": {
+      "font_family": "Manrope or Outfit",
+      "weights": ["300", "400", "500", "600"],
+      "usage": "Body text, tables, forms, and general UI. Highly legible, geometric, professional."
+    },
+    "hierarchy_rules": [
+      "H1 (Hero/Main): text-4xl sm:text-5xl lg:text-6xl tracking-tight",
+      "Dashboard Metrics: text-5xl font-black tracking-tighter",
+      "Overlines: text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400"
+    ]
+  },
+  "colors": {
+    "archetype": "THE PERFORMANCE PRO",
+    "background": {
+      "default": "#09090B",
+      "surface": "#18181B",
+      "surface_elevated": "#27272A",
+      "note": "Never use pure #000000. Base is deeply tinted zinc/obsidian."
+    },
+    "primary": {
+      "default": "#CCFF00",
+      "hover": "#B3E600",
+      "foreground": "#000000",
+      "note": "Volt Green / Electric Lime. High visibility, used sparingly for active states, CTAs, and progress."
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A1A1AA",
+      "muted": "#71717A"
+    },
+    "status": {
+      "success": "#22C55E",
+      "warning": "#F59E0B",
+      "destructive": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "forbidden_colors": ["#7351B7", "#1B93A4"]
+  },
+  "visual_enhancers": {
+    "surfaces": {
+      "cards": "Flat, solid background (bg-zinc-900), 1px subtle border (border-zinc-800). No heavy drop shadows. Rely on border contrast.",
+      "glassmorphism": "Used ONLY for User Bottom Nav and Sticky Headers. backdrop-blur-xl bg-zinc-950/70 border-zinc-800.",
+      "grid_borders": "For the Admin Dashboard metrics and tables, use border-collapse style layouts with visible 1px borders to create a 'technical command center' look."
+    },
+    "border_radius": "Subtle roundness. Use rounded-md (6px) or rounded-none for a sharper, aggressive athletic aesthetic. Do not use heavily rounded (pill) cards."
+  },
+  "components_instructions": {
+    "navigation": {
+      "user_app": "Bottom tab navigation. Fixed bottom, glassmorphic background, large tap targets (min 48x48px). Active state uses Primary Volt Green.",
+      "admin_app": "Left Sidebar (hidden on mobile). Solid bg-zinc-950, 1px right border-zinc-800. Dense navigation links."
+    },
+    "badges": "Crucial for Membership Status and Issue Tracking. Use solid backgrounds with 15-20% opacity and bright text for dark mode (e.g., bg-red-500/20 text-red-400 for 'Expired').",
+    "forms_and_inputs": "Shadcn UI customized. bg-zinc-900, border-zinc-800, focus:ring-1 focus:ring-primary. No native HTML inputs.",
+    "tables": "Admin members/payments table: Compact styling, hover:bg-zinc-800/50, sticky header.",
+    "membership_card": "Design as a premium physical card. Use a subtle linear gradient (e.g., bg-gradient-to-br from-zinc-800 to-zinc-950), 1px border-zinc-700, and a glowing accent line (Tracing Beam) to make it feel elite.",
+    "charts": "Recharts or Shadcn Charts. Dark-tuned axes (stroke='#52525B'). Tooltips must have dark backgrounds."
+  },
+  "grids_and_layouts": {
+    "admin_dashboard": {
+      "strategy": "High Density Grid",
+      "classes": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4",
+      "rules": "Widgets must stretch (h-full). Top row for summary metrics (col-span-1), middle for charts (col-span-2 or 3)."
+    },
+    "user_consumer_app": {
+      "strategy": "Mobile-first feed & discovery",
+      "classes": "flex flex-col gap-6 pb-24 (to account for bottom nav)",
+      "rules": "Generous spacing between posts. Images in community feed should span full width of container."
+    }
+  },
+  "motion": {
+    "interactions": "Micro-interactions on buttons (scale-95 on active). Progress bars must animate width on load to give a 'dopamine hit'.",
+    "transitions": "Use Framer Motion for page routes and tab switching. Smooth, fast (duration: 0.2s)."
+  },
+  "accessibility": {
+    "contrast": "Ensure primary text is true white on zinc-950. Accent Volt Green (#CCFF00) against black exceeds 4.5:1 WCAG.",
+    "testing_attributes": "All interactive elements (join gym, approve request, submit issue) MUST have `data-testid` attributes (e.g., data-testid='join-gym-button')."
+  },
+  "media": {
+    "image_urls": {
+      "gym_discovery_hero": {
+        "url": "https://images.unsplash.com/photo-1778828450059-f39d5bbb01af?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxkYXJrJTIwbW9kZXJuJTIwZ3ltJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzg3MTEzMTM0fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Dark gym interior with exercise machines and led lighting. Use for Gym details or home discovery header."
+      },
+      "user_profile_avatar": {
+        "url": "https://images.unsplash.com/photo-1606335544053-c43609e6155d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwzfHxhdGhsZXRlJTIwaW50ZW5zZSUyMHdvcmtvdXQlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODcxMTMxMzR8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Athlete portrait, man in black tank top. Use for mock user profiles."
+      },
+      "community_issue_photo": {
+        "url": "https://images.unsplash.com/photo-1722925541311-2117dfa21fe3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwyfHxneW0lMjBlcXVpcG1lbnQlMjBjbG9zZSUyMHVwfGVufDB8fHx8MTc4NzExMzEzNHww&ixlib=rb-4.1.0&q=85",
+        "description": "Close up of gym equipment. Use for mock community feed issues (e.g., 'Cable machine needs oil')."
+      }
+    }
+  },
+  "instructions_to_main_agent": {
+    "installation": [
+      "yarn add @phosphor-icons/react",
+      "yarn add framer-motion",
+      "yarn add recharts",
+      "yarn add sonner"
+    ],
+    "execution_rules": [
+      "No generic layouts. Design specifically for a premium gym experience.",
+      "Use Shadcn UI for forms, dialogs, dropdowns, and tables. Override their styles to match the dark zinc/volt green theme.",
+      "Implement INR (₹) formatting for all payment and dashboard financial metrics.",
+      "Admin dashboard must use dense layouts. Consumer app must use generous spacing (p-4 to p-6 inside cards) with bottom padding for nav.",
+      "Ensure the Membership Card looks physical and premium (gradient, subtle border, distinct typography).",
+      "NEVER use placeholder images from placehold.it or dummyimage.com. Use the provided media URLs."
+    ]
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms.",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN.",
+    "Prioritize using pre-existing components from src/components/ui when applicable.",
+    "Create new components that match the style and conventions of existing components when needed.",
+    "Examine existing components to understand the project's component patterns before creating new ones.",
+    "Use sonner for toasts. Sonner component are located in /app/frontend/src/components/ui/sonner.js."
+  ]
+}

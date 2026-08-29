@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 10 focused on the user-reported manual email registration bug. Verified the global RequestValidationError handler, the register() phone normalisation & 10-digit rule, duplicate email/phone/Google-account messages, and the inline Register form validation. 14/14 backend pytest cases pass and 5/5 frontend UI flows pass (inline validation, successful member registration with padded uppercase email + '+91 98765 xxxxx' phone, duplicate email message, admin registration landing on /admin/gym, demo user regression login).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/auth/register", "issue": "RegisterIn.phone has Field(min_length=6). A phone shorter than 6 characters is rejected by pydantic before the custom 10-digit check runs; the handler still returns a readable message ('Phone number must be at least 6 characters') but not the ideal 'Please enter a valid 10-digit phone number'. Consider removing the min_length=6 on phone and letting register() own the rule."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_register_validation.py",
+    "/app/test_reports/pytest/register_validation.xml"
+  ],
+  "action_items": [
+    "(optional) drop Field(min_length=6) from RegisterIn.phone so the friendly '10-digit' message always wins",
+    "(optional) also lower-case + trim phone/email in /api/auth/session google flow (already done) and in /api/auth/login for phone (currently only email is lowercased)"
+  ],
+  "critical_code_review_comments": [
+    "server.py validation_handler: nicely converts pydantic errors to a single readable string; email branch keys off etype containing 'email' OR field=='email' which correctly covers value_error.email variants.",
+    "routes_auth.register(): correctly lowercases + strips email, normalises phone via re.sub, and returns explicit HTTP 400 detail strings for duplicate email / duplicate phone / google-account. Cleanly returns 200 with {user, token} on success.",
+    "Register.jsx: client-side validate() mirrors backend rules; errors are cleared on field change; empty dob/gender sent as null; noValidate prevents browser default popovers. Good.",
+    "Minor duplication: the email regex on the client (/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i) is stricter than EmailStr for TLDs but permissive on unicode; acceptable for now."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_register_validation.py (new)"
+  ],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "100% (5/5 flows)"},
+  "test_credentials": "owner@fitzone.in / Admin@123 ; rahul@example.com / User@123 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Created several TEST_ prefixed users via the API during registration flows; all cleaned up via db.users.delete_many({email:/^test_/}). One transient google-provider user inserted directly then deleted in the same test.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "New pytest suite lives at /app/backend/tests/test_register_validation.py and can be reused for regression. Requires REACT_APP_BACKEND_URL, MONGO_URL, DB_NAME env vars. The manual email registration bug reported by the user is FULLY FIXED on the preview backend (backend now returns readable messages and the UI shows red inline errors + friendly toasts). The old cryptic 'invalid' toast is gone.",
+  "rca of the issue": "Original bug: pydantic's default 422 payload returns detail as an ARRAY of error objects. The frontend's apiError() likely stringified that array into 'invalid...', giving the user a cryptic 'invalid' toast. Fix layered three ways: (1) FastAPI-level exception handler collapses the array into one human sentence with field labels; (2) register() explicitly normalises phone/email and raises friendly 400s for duplicates and google-provider collisions; (3) Register.jsx does inline validation before calling the API so most common mistakes never round-trip. Verified with pytest (missing field, bad email, short password/name, short phone, duplicate email/phone, google-provider, admin role, tolerance for spaces+case, null dob/gender) and Playwright (inline errors visible, successful padded-uppercase-email + '+91 98765 xxxxx' phone registers, duplicate email toast, admin lands /admin/gym, demo login regression)."
+}

@@ -1,0 +1,25 @@
+{
+  "summary": "Iteration 6: Verified WhatsApp Twilio graceful-degrade integration + Location-based gym discovery. Backend: added 10 new pytest cases covering /api/integrations/status (whatsapp=false), /api/gyms lat/lng+radius filtering (FitZone within 50km at ~0km, both gyms sorted nearest-first at 5000km, out-of-range still returns sorted results), city filter (noida->Iron only, bengaluru->FitZone only), search+city AND combine, /api/cron/reminders happy path with WEBHOOK_CRON_SECRET and 401 on bad secret. Full existing pytest suite (community posts/notices/issues/like/comment/pinned/photo/record-payment) still green -> notify() with WhatsApp send stub is non-breaking. 41/41 tests pass. Frontend: member Home->Discover 'Near me' with geolocation override to Bengaluru (12.9752,77.6069) shows location-active-bar, radius-select, and gym-card-distance '0 km away' for FitZone; changing radius refetches, clear-location removes bar & km labels; city=noida returns Iron only; tab-nearby & tab-popular still work; search-location-input + search-submit-btn intact. Admin /admin/gym shows whatsapp-status card with text 'WhatsApp notifications - Not connected. Add your Twilio Account SID, Auth Token and WhatsApp sender number to switch this on...' and Save changes still works (toast: Gym profile updated).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home / radius-select (Discover)", "issues": ["React hydration warning in console: <span> injected as a child of <option> due to instrumentation wrapper. Not a functional bug (dropdown works), but shows as noisy console error. Original code at /app/frontend/src/pages/Home.jsx:209 uses {r} km inside <option> which the dev-tools decorator wraps in <span>. Consider using a plain string child so third-party instrumentation cannot inject inline spans."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "whatsapp.send_whatsapp() correctly no-ops when Twilio env vars are blank; verified via notify() flows (join request, accept, payment, notice, issue, status change, cron) all returning 2xx and never 500.",
+    "GET /api/gyms lat/lng behaviour matches the spec: haversine distance_km appended per gym; when radius filter yields an empty set the endpoint gracefully falls back to the sorted full list (verified with lat=1,lng=1,radius=5).",
+    "search+city combine with AND (search=iron & city=bengaluru correctly returns [])."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (41/41)", "frontend": "100% of requested flows"},
+  "test_credentials": "owner@fitzone.in / Admin@123 (Admin), rahul@example.com / User@123 (Member) - both working. WEBHOOK_CRON_SECRET read from /app/backend/.env.",
+  "seed_data_creation": "Existing pytest creates and leaves several TEST_-prefixed posts (notice, issue, like-post, photo) and a TEST payment note during regression runs; only backend teardown missing (pre-existing, unchanged from iterations 1-5). Frontend run did not create new posts.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Admin gym profile route is /admin/gym (NOT /admin/gym-profile). whatsapp-status data-testid lives on that page. In Playwright: context.grant_permissions(['geolocation'], origin=...) + set_geolocation before clicking use-my-location-btn. radius-select is a native <select> - use select_option('5'|'10'|'25'|'50'|'100'). Distances render as data-testid=gym-card-distance ('0 km away' etc). city=noida => Iron Temple, city=bengaluru => FitZone. WEBHOOK_CRON_SECRET is in backend/.env. All 41 backend tests green in ~8s."
+}

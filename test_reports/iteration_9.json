@@ -1,0 +1,31 @@
+{
+  "summary": "Iteration 9 — validated the two new features end-to-end: (1) 'Pause Instead' visibility toggle on gyms, and (2) 'Export Before Delete' CSV downloads. Added /app/backend/tests/test_visibility_export.py with 13 tests covering PUT /api/admin/gyms/{id}/visibility auth (no token 401, member 403, other-owner 403/404), pause hides from GET /api/gyms + notifies members + admin still sees is_hidden=true, unpause restores, paused gym rejects POST /api/gyms/{id}/join with 400 ('not accepting new members'), paused gym keeps data intact (member sees membership+payments, owner stats/members/payments unchanged), profile save (PUT /api/admin/gyms/{id}) strips is_hidden in BOTH directions, and export CSV auth (401/403/403) + members header + payments header + unknown kind falls back to members + Content-Disposition attachment filename. Full pytest suite: 71/71 PASSED (backend_test 49 + delete_gym 9 + visibility_export 13). Frontend: logged in as owner@fitzone.in, visited /admin/gym, verified gym-visibility-card shows 'This gym is live' with Pause gym button, both export-members-btn and export-payments-btn trigger real CSV downloads (fitzone_fitness_center_members.csv / _payments.csv), toggle-visibility-btn pauses (UI switches to 'This gym is paused' with 'Make gym live' button) and unpauses back, delete dialog's dialog-export-members-btn / dialog-export-payments-btn also trigger CSV downloads, and dialog can be cancelled with 'Keep my gym'. Final API check: 'FitZone Fitness Center', 'Iron Temple Gym' and 'GYM FITNESS BAUCHHAR' are all LIVE in /api/gyms at end of run. No TEST_ data left behind.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_visibility_export.py",
+    "/app/backend/tests/test_delete_gym.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml",
+    "/app/test_reports/pytest/visibility_export.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "routes_app.py set_gym_visibility() fan-outs notifications sequentially inside a for-loop (`for m in members: await notify(...)`). For a gym with hundreds of members this will serialize the HTTP response. Recommend asyncio.gather() — same pattern already flagged for delete_gym in iteration 8 and notice fan-out in iteration 7. Since the file is now 878 lines (up from 822), splitting admin gym flows into admin_gyms.py is overdue.",
+    "export_gym_data() reads up to 5000 rows into memory via .to_list(5000) then builds an in-memory CSV. For large gyms this is fine today but will cap silently at 5000 rows with no pagination cue. Consider streaming via StreamingResponse and iterating the cursor, or at minimum documenting the 5000-row cap and returning a warning header.",
+    "export_gym_data() 'kind' fallback silently coerces any unknown value to 'members'. Consider returning 400 for unknown kinds so a client-side typo (e.g. kind=payment) isn't misinterpreted as a members export — the filename does correctly encode 'members' so silent fallback is only mildly surprising.",
+    "PUT /admin/gyms/{id}/visibility does not idempotency-check the current state — pausing an already-paused gym re-sends the 'paused' notification to every member. Minor UX bug (spammy notification). Fix: skip the notify loop when the current is_hidden already matches payload.hidden.",
+    "GET /api/integrations/status still unauthenticated (carried over from iteration 7 / 8).",
+    "routes_app.py is 878 lines — well over the 700-line guideline. Splitting into admin_gyms.py / community.py is overdue."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_visibility_export.py"
+  ],
+  "success_rate": {"backend": "100% (71/71)", "frontend": "100% (visibility card, both exports, pause/unpause, dialog exports)"},
+  "test_credentials": "Admin owner@fitzone.in / Admin@123, Member rahul@example.com / User@123 (from /app/memory/test_credentials.md). TEST_owner_ve_* admin self-registered for cross-owner 403 checks.",
+  "seed_data_creation": "All TEST_ gyms created inside test fixtures are deleted at end via DELETE /api/admin/gyms/{id}. No persistent seed left behind. Protected demo gyms (FitZone, Iron Temple, GYM FITNESS BAUCHHAR) verified LIVE at end.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Both new features work end-to-end (backend 71/71, frontend all data-testids present). Data-testids in use for these features: gym-visibility-card, toggle-visibility-btn, export-members-btn, export-payments-btn, dialog-export-members-btn, dialog-export-payments-btn (plus danger-zone, delete-gym-btn, delete-gym-confirm-input, confirm-delete-gym-btn, save-gym-btn, gym-switcher). Only nit worth prioritising: pause-visibility re-notifies members when already paused (spam). All 3 demo gyms left LIVE. WhatsApp still on Twilio trial sandbox → notification sends fail harmlessly; flows continue to succeed.",
+  "rca of the issue": "N/A — features work as specified. Minor idempotency issue in set_gym_visibility() noted in critical_code_review_comments (re-notifies on repeat pause)."
+}

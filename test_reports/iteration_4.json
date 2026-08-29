@@ -1,0 +1,30 @@
+{
+  "summary": "Iteration 4: verified new features (Pinned Notices + Photo Posts) and full regression. Backend: 32/32 pytest passing (added TestPinnedAndPhoto with 2 new tests: pin newest-notice-only + sort pinned first on both /me/feed and /gyms/{gid}/posts, plus /api/upload PNG + attach image on post). Frontend Playwright: member Home feed shows exactly 1 pinned-label at top with highlighted ccff00 border+ring; PostComposer exposes post-camera-input(accept=image/*, capture=environment), post-photo-input, post-take-photo-btn, post-choose-photo-btn; uploading a PNG via post-photo-input renders post-photo-preview and post-photo-remove-btn clears it. Submitting a new post with attached photo closes the composer, adds the post to the top of the feed and the image loads from /api/files/... . Owner posts a NEW notice from admin-new-notice-btn; after re-login as member the newest notice becomes the pinned one and only ONE pinned label is shown (previous notice unpinned). Community page also shows the pinned notice first. Like button still works on feed. Regression backend suite intact.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Post composer + notice composer dialogs", "issues": ["Console warning: 'Missing Description or aria-describedby for DialogContent' (a11y). Add DialogDescription to shadcn Dialog. Already reported previously."]},
+      {"screen": "Admin dashboard charts", "issues": ["Recharts width(-1)/height(-1) warning on first paint (cosmetic, already reported)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional a11y: add DialogDescription/aria-describedby to Dialog composers."
+  ],
+  "critical_code_review_comments": [
+    "routes_app.order_feed() correctly pins the newest 'announcement' per gym (uses sort by created_at desc, tracks seen_gyms) — verified in tests.",
+    "PostComposer uses two hidden inputs (cameraRef with capture=environment, galleryRef without) — good mobile UX. Submit button disabled while uploading and while busy.",
+    "Uploaded files served via /api/files/{path} with 24h cache-control and image content-type — verified 200 with image/* header from Playwright and pytest.",
+    "hydrate_post returns pinned attribute and PostCard renders Pin icon + ccff00 border+ring conditionally — visually confirmed."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (32/32)", "frontend": "100% (all critical flows verified)"},
+  "test_credentials": "owner@fitzone.in/Admin@123 and rahul@example.com/User@123 confirmed working",
+  "seed_data_creation": "TEST_-prefixed posts and one uploaded PNG left in FitZone gym (TEST Photo post, TEST NewestNotice, TEST Old/New notice). Files stored under gym-monitor/uploads/{user}/. No cleanup performed; benign test data.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Photo composer uses hidden inputs with class='hidden' — use set_input_files directly on [data-testid=post-photo-input], NOT clicking the Choose button (won't open OS picker in headless). Pinned notice: exactly 1 pinned-label per gym in /me/feed; newest owner announcement wins. Backend upload endpoint /api/upload returns {url:'/api/files/...', path:'...'} — attach path (or url) in POST /api/posts image field. All 32 backend tests currently green.",
+  "rca of the issue": "N/A — no failures."
+}

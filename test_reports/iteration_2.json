@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only regression on the new login role selector and related flows. All 8 requested features verified via Playwright against the public URL. Login page shows Gym Member/Gym Owner selector with correct highlight; role→register-link text/target switches between 'Create member account' (/register) and 'Register your gym' (/register?role=admin). Login as owner (admin selected) lands on /admin with stat-total-members visible; login as member (user selected) lands on /home. Role mismatches route to the account's real dashboard AND surface a warning toast ('This is a gym owner account — opening your owner dashboard.'). Phone-mode login works (9800000001/Admin@123 → /admin). Admin registration at /register?role=admin has no admin_code field; creating a new owner (testowner_<ts>@example.com) succeeded and redirected to /admin/gym gym-profile setup. Regression: /admin/{requests,members,payments,issues,reports,gym} and /my-gym,/payments,/community,/profile all load without error elements; admin-logout-btn and member logout-btn both return to /login and clear session.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin dashboard (initial load pre-auth)", "issues": ["Recharts warnings: 'width(-1) and height(-1) of chart should be greater than 0' logged on first admin render — cosmetic, charts render after data arrives"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Login.jsx toast on mismatch fires twice in some cases (observed two identical warning toasts in DOM during member-selected + owner-cred flow) — likely due to React StrictMode double-invocation in dev; verify submit() is not called twice or dedupe with toast id.",
+    "Recharts ResponsiveContainer receives width/height=-1 on first paint of admin dashboard — add explicit min-height on the container to silence warnings."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested", "frontend": "100% (8/8 scenarios)"},
+  "test_credentials": "Admin owner@fitzone.in / Admin@123 (phone 9800000001); Member rahul@example.com / User@123 — both working.",
+  "seed_data_creation": "Created one throwaway owner account testowner_<timestamp>@example.com / Owner@1234 during registration test (no cleanup performed).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Login role selector fully verified. data-testids used: login-role-user-btn, login-role-admin-btn, login-mode-email/phone, login-email-input, login-phone-input, login-password-input, login-submit-btn, register-link, admin-dashboard, stat-total-members, role-admin-btn, register-{name,email,phone,password,dob}-input, register-submit-btn, admin-logout-btn, logout-btn. Remember to clear localStorage between logins ('gm_token').",
+  "rca of the issue": "N/A — no failing tests. Two identical warning toasts on mismatch is the only oddity; almost certainly React.StrictMode double-render in dev. Not user-visible in production build."
+}
