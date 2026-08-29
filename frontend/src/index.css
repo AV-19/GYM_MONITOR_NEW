@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: #09090b;
+    color: #fff;
+}
+
+@layer base {
+    :root {
+        --background: 240 10% 4%;
+        --foreground: 0 0% 100%;
+        --card: 240 6% 10%;
+        --card-foreground: 0 0% 100%;
+        --popover: 240 6% 10%;
+        --popover-foreground: 0 0% 100%;
+        --primary: 72 100% 50%;
+        --primary-foreground: 0 0% 0%;
+        --secondary: 240 4% 16%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 240 4% 16%;
+        --muted-foreground: 240 5% 65%;
+        --accent: 240 4% 16%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 240 4% 18%;
+        --input: 240 4% 18%;
+        --ring: 72 100% 50%;
+        --radius: 0.375rem;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@layer utilities {
+    .font-display {
+        font-family: 'Bebas Neue', 'Manrope', sans-serif;
+        letter-spacing: 0.02em;
+    }
+    .overline {
+        @apply text-xs uppercase tracking-[0.2em] font-semibold text-zinc-400;
+    }
+    .glass-nav {
+        background: rgba(9, 9, 11, 0.85);
+        backdrop-filter: blur(16px);
+    }
+    .card-surface {
+        @apply bg-zinc-900 border border-zinc-800 rounded-md;
+    }
+    .fade-up {
+        animation: fadeUp 0.45s ease both;
+    }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+::selection { background: #ccff00; color: #000; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #09090b; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
